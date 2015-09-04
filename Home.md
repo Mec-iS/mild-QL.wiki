@@ -118,7 +118,7 @@ Granted, this isn't a 1-to-1 comparison, because the TypeScript interface is mis
 
 The JsDoc format can support description and @id (via @link), unlike the TS interface:
 
-```js
+```typescript
 /* @typedef User
  * @param {string} [name] {@link vocab:User/name} The user's full name
  * @param {string} [email] {@link vocab:User/email} The user's email address
@@ -167,7 +167,78 @@ Re: your project: I love hypermedia APIs like that! Exploring an API is so much 
 
 It's a big subject, and many other initiatives (like SOAP) have really gotten lost trying to tackle it. The key thing would be to keep it simple, pretty and fun. The first demo (MVP) could be just an API explorer for an online code editor for JavaScript, possibly with an initial focus on just reading data (just `GET`).
 
-... section not copied ...
+# ... missing content from gitter chat ...
+
+@ariutta:
+> Actually, I had thought HUG was important because it had typing, which would make it easier to build a HYDRA server. If we're not using HUG, that opens up some other possibilities. Which of these makes more sense to you for getting the following data:
+
+```json
+{
+  "@id": "http://example.org/users/1",
+  "givenName": "Jane",
+  "familyName": "Doe",
+  "orders": [
+    {
+      "@id": "http://example.org/orders/27845",
+      "description": "Chicken salad",
+      "price": "$10"
+    },
+    {
+      "@id": "http://example.org/orders/84651",
+      "description": "Pepperoni pizza",
+      "price": "$15"
+    }
+  ]
+}
+```
+
+1) HYDRA and standard REST
+Request flow:
+```
+GraphQL client ->
+GraphQL server/middleware ->
+multiple HYDRA server endpoints ->
+Relational datastore?
+```
+From the GraphQL request, the middleware needs to know to first `GET /users/1`, resulting in this:
+
+```json
+{
+  "@id": "http://example.org/users/1",
+  "givenName": "Jane",
+  "familyName": "Doe",
+  "orders": "/orders?userId=1"
+}
+```
+Then it needs to dereference the `orders` property.
+
+Response flow:
+```
+Relational datastore? ->
+multiple HYDRA server endpoint(s) ->
+GraphQL server/middleware ->
+GraphQL client
+```
+Middleware needs to frame responses in order to return just the requested data.
+
+2) GraphQL (could alternatively use Falcor in a similar way)
+Request flow:
+```
+GraphQL client ->
+GraphQL server/middleware ->
+Triplestore or Neo4J
+```
+Middleware converts GraphQL to SPARQL or [Cypher Query Language](http://neo4j.com/docs/stable/cypher-query-lang.html).
+
+Response flow
+```
+Triplestore or Neo4J ->
+GraphQL server/middleware ->
+GraphQL client
+```
+Depending on the response from the triplestore, the middleware might need to do any of these: (convert to JSON? modify response to only include properties requested via GraphQL? modify shape of JSON to match nesting as requested via GraphQL?)
+
+# ... missing content from gitter chat ...
 
 @Mec-iS:
 I don't have any C or C++ skill, sorry. But it's never late to learn.
